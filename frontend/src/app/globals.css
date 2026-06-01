@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+    /* AWA-CAS Brand Colors */
+    --awa-blue: 219 79% 28%;
+    --awa-cyan: 195 100% 45%;
+    --awa-green: 142 71% 45%;
+  }
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
+
+/* AWA-CAS custom styles */
+.awa-gradient {
+  background: linear-gradient(135deg, hsl(219, 79%, 28%) 0%, hsl(195, 100%, 45%) 100%);
+}
+
+.awa-card-hover {
+  @apply transition-all duration-200 hover:shadow-md hover:-translate-y-0.5;
+}
+
+.sidebar-item {
+  @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors;
+}
+
+.sidebar-item-active {
+  @apply bg-primary text-primary-foreground;
+}
+
+.sidebar-item-inactive {
+  @apply text-muted-foreground hover:bg-accent hover:text-accent-foreground;
+}
+
+/* Status badges */
+.status-auto-replied { @apply bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200; }
+.status-escalated { @apply bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200; }
+.status-pending { @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200; }
+.status-awaiting { @apply bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200; }
+
+/* Language indicator */
+.lang-sw { @apply bg-green-500 text-white text-xs px-1.5 py-0.5 rounded; }
+.lang-en { @apply bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded; }
+.lang-mix { @apply bg-purple-500 text-white text-xs px-1.5 py-0.5 rounded; }
+
+/* Custom scrollbar */
+.custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scroll::-webkit-scrollbar-track { @apply bg-transparent; }
+.custom-scroll::-webkit-scrollbar-thumb { @apply bg-border rounded-full; }
+
+/* Awa brand gradient text */
+.awa-gradient-text {
+  background: linear-gradient(135deg, hsl(219, 79%, 40%) 0%, hsl(195, 100%, 45%) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Agent type colors */
+.agent-sales        { @apply bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400; }
+.agent-support      { @apply bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400; }
+.agent-lead         { @apply bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400; }
+.agent-booking      { @apply bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400; }
+.agent-knowledge    { @apply bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400; }
+.agent-marketing    { @apply bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400; }
+
+/* Confidence indicator */
+.confidence-high    { @apply text-green-600; }
+.confidence-medium  { @apply text-yellow-600; }
+.confidence-low     { @apply text-red-600; }
+
+/* Animation */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up { animation: fade-in-up 0.3s ease-out; }
