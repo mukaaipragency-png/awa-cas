@@ -77,3 +77,4 @@ logs/
 *.pt
 *.pth
 sentence_transformers/
+.github/workflows/
