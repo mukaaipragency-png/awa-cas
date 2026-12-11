@@ -4,9 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard, Mail, MessageSquare, Brain, Users, BarChart3,
-  Settings, Zap, Bot, CreditCard, Puzzle, ChevronLeft, ChevronRight,
-  Bell, Search, LogOut, User, Globe
+  LayoutDashboard, CalendarCheck, MessagesSquare, BookOpen, Sparkles, ShoppingBag,
+  ShieldCheck, Zap, ChevronLeft, ChevronRight, LogOut, User, UserPlus, Eye
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -17,24 +16,32 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { useAuthStore } from '@/store/authStore'
+import { useClubStore } from '@/store/clubStore'
+import { useHydrated } from '@/components/club/shared'
 
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Email Automation', href: '/dashboard/email', icon: Mail, badge: null },
-  { name: 'WhatsApp', href: '/dashboard/whatsapp', icon: MessageSquare, badge: null },
-  { name: 'Knowledge Base', href: '/dashboard/knowledge', icon: Brain },
-  { name: 'AI Agents', href: '/dashboard/agents', icon: Bot },
-  { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
-  { name: 'Integrations', href: '/dashboard/integrations', icon: Puzzle },
-  { name: 'Team', href: '/dashboard/team', icon: Users },
-  { name: 'Billing', href: '/dashboard/billing', icon: CreditCard },
-  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+const memberNav = [
+  { name: 'Home', href: '/dashboard', icon: LayoutDashboard },
+  { name: 'Consultation', href: '/dashboard/consultations', icon: CalendarCheck },
+  { name: 'Community', href: '/dashboard/community', icon: MessagesSquare },
+  { name: 'Free resources', href: '/dashboard/resources', icon: BookOpen },
+  { name: 'Showcase', href: '/dashboard/showcase', icon: Sparkles },
+  { name: 'Marketplace', href: '/dashboard/marketplace', icon: ShoppingBag },
+]
+
+const adminNav = [
+  { name: 'Club admin', href: '/dashboard/admin', icon: ShieldCheck },
 ]
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false)
   const pathname = usePathname()
-  const { user, tenant, logout } = useAuthStore()
+  const { user, logout } = useAuthStore()
+  const hydrated = useHydrated()
+  const club = useClubStore()
+  const role = hydrated ? club.role : 'member'
+  const me = hydrated ? club.me() : { id: 'demo', name: 'Demo Member' }
+  const navigation = role === 'admin' ? [...adminNav, ...memberNav] : memberNav
+  const pendingApps = hydrated ? club.apps.filter(a => a.status === 'pending' || a.status === 'paid').length : 0
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -51,7 +58,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {!collapsed && (
             <div className="min-w-0">
               <p className="font-bold text-sm leading-tight truncate">AUTOMATE WITH AI</p>
-              <p className="text-xs text-muted-foreground truncate">{tenant?.name || 'Tanzania'}</p>
+              <p className="text-xs text-muted-foreground truncate">Membership Club</p>
             </div>
           )}
         </div>
@@ -59,9 +66,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Navigation */}
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {navigation.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+            const isActive = item.href === '/dashboard'
+              ? pathname === '/dashboard'
+              : pathname === item.href || pathname.startsWith(item.href + '/')
+            const badge = item.href === '/dashboard/admin' && pendingApps ? pendingApps : null
             return (
-              <Link key={item.name} href={item.href}>
+              <Link key={item.name} href={item.href} title={collapsed ? item.name : undefined}>
                 <div className={cn(
                   "sidebar-item",
                   isActive ? "sidebar-item-active" : "sidebar-item-inactive"
@@ -70,8 +80,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   {!collapsed && (
                     <span className="flex-1 truncate">{item.name}</span>
                   )}
-                  {!collapsed && item.badge && (
-                    <Badge variant="secondary" className="text-xs">{item.badge}</Badge>
+                  {!collapsed && badge && (
+                    <Badge variant="secondary" className="text-xs">{badge}</Badge>
                   )}
                 </div>
               </Link>
@@ -79,19 +89,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
 
-        {/* Plan Badge */}
+        {/* Public join page */}
         {!collapsed && (
           <div className="p-3 border-t">
-            <div className="bg-primary/10 rounded-lg p-3">
-              <p className="text-xs font-medium text-primary uppercase tracking-wide">
-                {tenant?.plan || 'Starter'} Plan
-              </p>
-              <Link href="/dashboard/billing">
-                <p className="text-xs text-muted-foreground hover:text-primary mt-1 cursor-pointer">
-                  Upgrade →
+            <Link href="/join">
+              <div className="bg-primary/10 rounded-lg p-3 hover:bg-primary/15 transition-colors">
+                <p className="text-xs font-medium text-primary flex items-center gap-1.5">
+                  <UserPlus className="w-3.5 h-3.5" />Public join page
                 </p>
-              </Link>
-            </div>
+                <p className="text-xs text-muted-foreground mt-1">Where visitors request to join</p>
+              </div>
+            </Link>
           </div>
         )}
 
@@ -113,30 +121,39 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top navbar */}
         <header className="h-16 border-b flex items-center justify-between px-6 bg-card">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="search"
-                placeholder="Search..."
-                className="pl-9 pr-4 py-2 text-sm bg-background border rounded-lg w-64 focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
+          {/* Preview switcher: stands in for real logins until the club API exists */}
+          <div className="flex items-center gap-3 text-sm">
+            <Eye className="w-4 h-4 text-muted-foreground" />
+            <span className="text-muted-foreground hidden md:inline">Preview as</span>
+            <div className="flex rounded-lg border p-0.5" role="group" aria-label="Preview view">
+              {(['member', 'admin'] as const).map(r => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={role === r}
+                  onClick={() => club.setRole(r)}
+                  className={cn(
+                    'px-3 py-1 rounded-md text-xs font-medium capitalize transition-colors',
+                    role === r ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'
+                  )}
+                >
+                  {r}
+                </button>
+              ))}
             </div>
+            {role === 'member' && hydrated && (
+              <select
+                aria-label="Member to preview as"
+                value={me.id}
+                onChange={e => club.setActingAs(e.target.value)}
+                className="h-8 rounded-md border bg-background px-2 text-xs"
+              >
+                {club.members().map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+              </select>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Language indicator */}
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Globe className="w-4 h-4" />
-              <span className="text-sm">EN</span>
-            </Button>
-
-            {/* Notifications */}
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-            </Button>
-
             {/* User menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -144,12 +161,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <Avatar className="w-7 h-7">
                     <AvatarImage src={user?.avatar_url} />
                     <AvatarFallback className="text-xs bg-primary text-primary-foreground">
-                      {user?.full_name?.charAt(0) || 'U'}
+                      {(user?.full_name || me.name).charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="hidden md:block text-left">
-                    <p className="text-xs font-medium leading-none">{user?.full_name}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{user?.role}</p>
+                    <p className="text-xs font-medium leading-none">{user?.full_name || me.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 capitalize">{user?.role || role}</p>
                   </div>
                 </Button>
               </DropdownMenuTrigger>
@@ -158,9 +175,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <User className="mr-2 h-4 w-4" />Profile
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Settings className="mr-2 h-4 w-4" />Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout} className="text-destructive">

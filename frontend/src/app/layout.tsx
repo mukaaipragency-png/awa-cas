@@ -8,8 +8,8 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Automate With AI — Communication Automation System',
-  description: 'Enterprise AI-powered communication automation for Tanzania. Email, WhatsApp, Knowledge Base, Multi-Agent AI.',
+  title: 'Automate With AI Club',
+  description: 'The Automate With AI membership club for entrepreneurs, students and professionals in Tanzania and East Africa.',
   keywords: 'AI automation, WhatsApp bot, email automation, Tanzania, Swahili AI',
   authors: [{ name: 'Automate With AI Tanzania' }],
   openGraph: {
