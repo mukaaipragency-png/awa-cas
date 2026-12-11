@@ -353,7 +353,7 @@ export default function ClubAdminPage() {
                 </Field>
                 <div className="flex items-center gap-3">
                   <Button type="submit">Save settings</Button>
-                  <Link href="/join" className="text-sm text-primary">See the join page</Link>
+                  <Link href="/" className="text-sm text-primary">See the front page</Link>
                 </div>
               </form>
             </CardContent>

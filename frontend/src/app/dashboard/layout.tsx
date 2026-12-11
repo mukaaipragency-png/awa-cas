@@ -89,13 +89,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
 
-        {/* Public join page */}
+        {/* Club front page */}
         {!collapsed && (
           <div className="p-3 border-t">
-            <Link href="/join">
+            <Link href="/">
               <div className="bg-primary/10 rounded-lg p-3 hover:bg-primary/15 transition-colors">
                 <p className="text-xs font-medium text-primary flex items-center gap-1.5">
-                  <UserPlus className="w-3.5 h-3.5" />Public join page
+                  <UserPlus className="w-3.5 h-3.5" />Club front page
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">Where visitors request to join</p>
               </div>
